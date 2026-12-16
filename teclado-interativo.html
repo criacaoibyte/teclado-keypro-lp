@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KeyPro — Teclado Interativo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Urbanist:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --key-size: clamp(30px, 7.8vw, 58px);
+            --key-gap: clamp(4px, 0.85vw, 7px);
+            --key-radius: clamp(6px, 1.1vw, 9px);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            background: transparent !important;
+            color-scheme: light;
+            overflow: hidden;
+            font-family: "Urbanist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            user-select: none;
+        }
+
+        .stage {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            outline: none;
+        }
+
+        /* Recorte centralizado do teclado com fade suave nas bordas */
+        .keyboard-crop {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: var(--key-gap);
+            -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 13%, #000 87%, transparent 100%),
+                                linear-gradient(to bottom, transparent 0%, #000 20%, #000 94%, transparent 100%);
+            -webkit-mask-composite: source-in;
+            mask-image: linear-gradient(to right, transparent 0%, #000 13%, #000 87%, transparent 100%),
+                        linear-gradient(to bottom, transparent 0%, #000 20%, #000 94%, transparent 100%);
+            mask-composite: intersect;
+        }
+
+        .key-row {
+            display: flex;
+            align-items: center;
+            gap: var(--key-gap);
+            flex-shrink: 0;
+        }
+
+        /* Escalonamento QWERTY fiel ao KeyPro */
+        .row-num   { transform: translateX(calc(var(--key-size) * -0.45)); }
+        .row-top   { transform: translateX(0); }
+        .row-home  { transform: translateX(calc(var(--key-size) * -0.05)); }
+        .row-bot   { transform: translateX(calc(var(--key-size) * 0.50)); }
+        .row-space { transform: translateX(calc(var(--key-size) * 0.15)); }
+
+        /* Tecla quadrada ativa (linhas finas + bordas levemente arredondadas) */
+        .key {
+            position: relative;
+            width: var(--key-size);
+            height: var(--key-size);
+            border-radius: var(--key-radius);
+            border: 1.35px solid rgba(20, 20, 20, 0.36);
+            background: rgba(255, 255, 255, 0.24);
+            color: #181818;
+            font-family: inherit;
+            cursor: pointer;
+            outline: none;
+            padding: clamp(4px, 0.9vw, 7px) clamp(5px, 1vw, 8px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: flex-start;
+            transition:
+                transform 0.08s cubic-bezier(0.2, 0.8, 0.2, 1),
+                border-color 0.14s ease,
+                background-color 0.14s ease,
+                box-shadow 0.14s ease;
+            box-shadow:
+                0 2px 0 rgba(20, 20, 20, 0.14),
+                inset 0 1px 0 rgba(255, 255, 255, 0.45);
+            flex-shrink: 0;
+        }
+
+        .key--space {
+            width: calc(var(--key-size) * 5.6 + var(--key-gap) * 4);
+        }
+
+        .key:hover {
+            border-color: rgba(20, 20, 20, 0.68);
+            background: rgba(255, 255, 255, 0.56);
+        }
+
+        .key:active,
+        .key.is-pressed {
+            transform: translateY(2px) scale(0.96);
+            border-color: #101010;
+            background: rgba(188, 207, 0, 0.24);
+            box-shadow:
+                0 0 0 rgba(20, 20, 20, 0.12),
+                inset 0 1px 3px rgba(16, 16, 16, 0.14);
+        }
+
+        /* Onda sutil de feedback visual ao apertar */
+        .key::after {
+            content: "";
+            position: absolute;
+            inset: -4px;
+            border-radius: calc(var(--key-radius) + 3px);
+            border: 1.5px solid rgba(16, 16, 16, 0.35);
+            opacity: 0;
+            transform: scale(0.94);
+            pointer-events: none;
+        }
+
+        .key.is-rippling::after {
+            animation: keyRipple 0.36s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes keyRipple {
+            0%   { opacity: 0.65; transform: scale(0.96); }
+            100% { opacity: 0;    transform: scale(1.12); }
+        }
+
+        /* Teclas inativas em volta: apenas contorno suave com opacidade reduzida */
+        .key-ghost {
+            width: var(--key-size);
+            height: var(--key-size);
+            border-radius: var(--key-radius);
+            border: 1.25px solid rgba(20, 20, 20, 0.14);
+            background: transparent;
+            pointer-events: none;
+            flex-shrink: 0;
+        }
+
+        .key-ghost--tab   { width: calc(var(--key-size) * 1.45); }
+        .key-ghost--caps  { width: calc(var(--key-size) * 1.7); }
+        .key-ghost--shift { width: calc(var(--key-size) * 2.15); }
+        .key-ghost--mod   { width: calc(var(--key-size) * 1.25); }
+        .key-ghost--space { width: calc(var(--key-size) * 5.6 + var(--key-gap) * 4); }
+
+        /* Tipografia fiel à foto do KeyPro (alinhamento superior esquerdo) */
+        .k-top {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            line-height: 1;
+        }
+
+        .k-main {
+            font-size: clamp(12px, 2.3vw, 17px);
+            font-weight: 500;
+            letter-spacing: -0.01em;
+            color: #181818;
+        }
+
+        .k-mid-right {
+            position: absolute;
+            right: clamp(4px, 1vw, 8px);
+            top: 50%;
+            transform: translateY(-48%);
+            font-size: clamp(9px, 1.5vw, 12px);
+            font-weight: 500;
+            color: rgba(24, 24, 24, 0.65);
+        }
+
+        .k-bottom {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            line-height: 1;
+        }
+
+        .k-label {
+            font-size: clamp(6.5px, 1.15vw, 8.5px);
+            font-weight: 500;
+            color: rgba(24, 24, 24, 0.62);
+        }
+    </style>
+</head>
+<body>
+    <div class="stage" id="stage" tabindex="0">
+        <div class="keyboard-crop" role="group" aria-label="Recorte interativo do teclado KeyPro">
+            <!-- Linha 1 (superior): apenas contornos inativos -->
+            <div class="key-row row-num" aria-hidden="true">
+                <div class="key-ghost"></div>
+                <div class="key-ghost"></div>
+                <div class="key-ghost"></div>
+                <div class="key-ghost"></div>
+                <div class="key-ghost"></div>
+                <div class="key-ghost"></div>
+                <div class="key-ghost"></div>
+                <div class="key-ghost"></div>
+                <div class="key-ghost"></div>
+                <div class="key-ghost"></div>
+                <div class="key-ghost"></div>
+                <div class="key-ghost"></div>
+            </div>
+
+            <!-- Linha 2: Q W E R T Y U I O -->
+            <div class="key-row row-top">
+                <div class="key-ghost key-ghost--tab" aria-hidden="true"></div>
+                <button class="key" data-key="q" type="button">
+                    <span class="k-top"><span class="k-main">Q</span></span>
+                    <span class="k-mid-right">/</span>
+                    <span class="k-bottom"><span class="k-label">iOS</span></span>
+                </button>
+                <button class="key" data-key="w" type="button">
+                    <span class="k-top"><span class="k-main">W</span></span>
+                    <span class="k-mid-right">?</span>
+                    <span class="k-bottom"><span class="k-label">Android</span></span>
+                </button>
+                <button class="key" data-key="e" type="button">
+                    <span class="k-top"><span class="k-main">E</span></span>
+                    <span class="k-mid-right">°</span>
+                    <span class="k-bottom"><span class="k-label">Windows</span></span>
+                </button>
+                <button class="key" data-key="r" type="button">
+                    <span class="k-top"><span class="k-main">R</span></span>
+                </button>
+                <button class="key" data-key="t" type="button">
+                    <span class="k-top"><span class="k-main">T</span></span>
+                </button>
+                <button class="key" data-key="y" type="button">
+                    <span class="k-top"><span class="k-main">Y</span></span>
+                </button>
+                <button class="key" data-key="u" type="button">
+                    <span class="k-top"><span class="k-main">U</span></span>
+                </button>
+                <button class="key" data-key="i" type="button">
+                    <span class="k-top"><span class="k-main">I</span></span>
+                </button>
+                <button class="key" data-key="o" type="button">
+                    <span class="k-top"><span class="k-main">O</span></span>
+                </button>
+                <button class="key" data-key="p" type="button">
+                    <span class="k-top"><span class="k-main">P</span></span>
+                </button>
+                <div class="key-ghost" aria-hidden="true"></div>
+                <div class="key-ghost" aria-hidden="true"></div>
+            </div>
+
+            <!-- Linha 3: A S D F G H J K L -->
+            <div class="key-row row-home">
+                <div class="key-ghost key-ghost--caps" aria-hidden="true"></div>
+                <button class="key" data-key="a" type="button">
+                    <span class="k-top"><span class="k-main">A</span></span>
+                </button>
+                <button class="key" data-key="s" type="button">
+                    <span class="k-top"><span class="k-main">S</span></span>
+                </button>
+                <button class="key" data-key="d" type="button">
+                    <span class="k-top"><span class="k-main">D</span></span>
+                </button>
+                <button class="key" data-key="f" type="button">
+                    <span class="k-top"><span class="k-main">F</span></span>
+                </button>
+                <button class="key" data-key="g" type="button">
+                    <span class="k-top"><span class="k-main">G</span></span>
+                </button>
+                <button class="key" data-key="h" type="button">
+                    <span class="k-top"><span class="k-main">H</span></span>
+                </button>
+                <button class="key" data-key="j" type="button">
+                    <span class="k-top"><span class="k-main">J</span></span>
+                </button>
+                <button class="key" data-key="k" type="button">
+                    <span class="k-top"><span class="k-main">K</span></span>
+                </button>
+                <button class="key" data-key="l" type="button">
+                    <span class="k-top"><span class="k-main">L</span></span>
+                </button>
+                <div class="key-ghost" aria-hidden="true"></div>
+                <div class="key-ghost" aria-hidden="true"></div>
+            </div>
+
+            <!-- Linha 4: Z X C V B N M -->
+            <div class="key-row row-bot">
+                <div class="key-ghost key-ghost--shift" aria-hidden="true"></div>
+                <button class="key" data-key="z" type="button">
+                    <span class="k-top"><span class="k-main">Z</span></span>
+                </button>
+                <button class="key" data-key="x" type="button">
+                    <span class="k-top"><span class="k-main">X</span></span>
+                </button>
+                <button class="key" data-key="c" type="button">
+                    <span class="k-top"><span class="k-main">C</span></span>
+                    <span class="k-bottom"><span></span><span class="k-label">©</span></span>
+                </button>
+                <button class="key" data-key="v" type="button">
+                    <span class="k-top"><span class="k-main">V</span></span>
+                </button>
+                <button class="key" data-key="b" type="button">
+                    <span class="k-top"><span class="k-main">B</span></span>
+                </button>
+                <button class="key" data-key="n" type="button">
+                    <span class="k-top"><span class="k-main">N</span></span>
+                </button>
+                <button class="key" data-key="m" type="button">
+                    <span class="k-top"><span class="k-main">M</span></span>
+                </button>
+                <div class="key-ghost" aria-hidden="true"></div>
+                <div class="key-ghost" aria-hidden="true"></div>
+                <div class="key-ghost" aria-hidden="true"></div>
+            </div>
+
+            <!-- Linha 5 (inferior): barra de espaço ativa e modificadores inativos -->
+            <div class="key-row row-space">
+                <div class="key-ghost key-ghost--mod" aria-hidden="true"></div>
+                <div class="key-ghost key-ghost--mod" aria-hidden="true"></div>
+                <button class="key key--space" data-key="space" type="button" aria-label="Barra de espaço"></button>
+                <div class="key-ghost key-ghost--mod" aria-hidden="true"></div>
+                <div class="key-ghost" aria-hidden="true"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Áudio real gravado do switch KeyPro
+        const CUSTOM_AUDIO_URL = "assets/Scissor.mp3";
+        const MASTER_VOLUME = 0.65;
+
+        let audioCtx = null;
+        let customBuffer = null;
+        let poolIndex = 0;
+        const stage = document.getElementById("stage");
+
+        // Pool de <audio> pré-carregado (funciona tanto em file:/// quanto em https://)
+        const audioPool = Array.from({ length: 6 }, () => {
+            const a = new Audio(CUSTOM_AUDIO_URL);
+            a.preload = "auto";
+            a.volume = MASTER_VOLUME;
+            return a;
+        });
+
+        function initWebAudio() {
+            if (!audioCtx) {
+                const Ctx = window.AudioContext || window.webkitAudioContext;
+                audioCtx = new Ctx();
+                // Carrega via Web Audio API quando em http/https (latência zero + micro variação de pitch)
+                if (CUSTOM_AUDIO_URL && location.protocol !== "file:") {
+                    fetch(CUSTOM_AUDIO_URL)
+                        .then(r => r.arrayBuffer())
+                        .then(buf => audioCtx.decodeAudioData(buf))
+                        .then(decoded => { customBuffer = decoded; })
+                        .catch(() => {});
+                }
+            }
+            if (audioCtx.state === "suspended") {
+                audioCtx.resume();
+            }
+        }
+
+        // Camada sutil de corpo grave para complementar o clique agudo do Scissor.mp3
+        function playSubtleBass(volFactor = 1) {
+            if (!audioCtx) return;
+            const now = audioCtx.currentTime;
+            const osc = audioCtx.createOscillator();
+            const filter = audioCtx.createBiquadFilter();
+            const gain = audioCtx.createGain();
+
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(165, now);
+            osc.frequency.exponentialRampToValueAtTime(68, now + 0.026);
+
+            filter.type = "lowpass";
+            filter.frequency.value = 260;
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.025 * volFactor, now + 0.003);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.024);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(audioCtx.destination);
+
+            osc.start(now);
+            osc.stop(now + 0.032);
+        }
+
+        function playSwitchSound() {
+            initWebAudio();
+            // Variação leve e natural de volume a cada toque (±15% em torno do volume base)
+            const volFactor = 0.85 + Math.random() * 0.30;
+            const pressVolume = Math.min(1, MASTER_VOLUME * volFactor);
+
+            playSubtleBass(volFactor);
+
+            if (customBuffer && audioCtx) {
+                const src = audioCtx.createBufferSource();
+                const masterGain = audioCtx.createGain();
+                src.buffer = customBuffer;
+                masterGain.gain.value = pressVolume;
+                src.connect(masterGain);
+                masterGain.connect(audioCtx.destination);
+                src.start(audioCtx.currentTime);
+                return;
+            }
+
+            // Fallback instantâneo via pool de HTMLAudioElement (som puro, sem time-stretch)
+            const audio = audioPool[poolIndex];
+            poolIndex = (poolIndex + 1) % audioPool.length;
+            audio.currentTime = 0;
+            audio.volume = pressVolume;
+            audio.play().catch(() => {});
+        }
+
+        function pressVisual(el) {
+            el.classList.add("is-pressed");
+            el.classList.remove("is-rippling");
+            void el.offsetWidth;
+            el.classList.add("is-rippling");
+            playSwitchSound();
+        }
+
+        function releaseVisual(el) {
+            if (!el.classList.contains("is-pressed")) return;
+            el.classList.remove("is-pressed");
+        }
+
+        function findKeyButton(e) {
+            if (e.code === "Space" || e.key === " ") {
+                return document.querySelector('.key[data-key="space"]');
+            }
+            let k = (e.key || "").toLowerCase();
+            if ((!k || k.length > 1) && e.code && e.code.startsWith("Key")) {
+                k = e.code.slice(3).toLowerCase();
+            }
+            if (!k) return null;
+            return document.querySelector(`.key[data-key="${CSS.escape(k)}"]`);
+        }
+
+        // Garante foco no iframe para capturar o teclado físico e oculta o aviso enquanto ativo
+        function activateStage() {
+            window.focus();
+            stage.focus({ preventScroll: true });
+            stage.classList.add("is-active");
+        }
+
+        stage.addEventListener("pointerdown", activateStage);
+        window.addEventListener("focus", () => stage.classList.add("is-active"));
+        window.addEventListener("blur", () => stage.classList.remove("is-active"));
+
+        const keys = document.querySelectorAll(".key");
+        keys.forEach((btn) => {
+            btn.addEventListener("pointerdown", () => {
+                activateStage();
+                pressVisual(btn);
+            });
+            btn.addEventListener("pointerup", () => releaseVisual(btn));
+            btn.addEventListener("pointerleave", () => releaseVisual(btn));
+            btn.addEventListener("pointercancel", () => releaseVisual(btn));
+        });
+
+        document.addEventListener("keydown", (e) => {
+            if (e.repeat) return;
+            const target = findKeyButton(e);
+            if (target) {
+                e.preventDefault();
+                pressVisual(target);
+            }
+        });
+
+        document.addEventListener("keyup", (e) => {
+            const target = findKeyButton(e);
+            if (target) releaseVisual(target);
+        });
+    </script>
+</body>
+</html>
