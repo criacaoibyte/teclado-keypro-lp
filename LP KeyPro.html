@@ -1,4 +1,4 @@
-<!-- LP Teclado KeyPro | Versão 1.0 | 16/12/2026 -->
+<!-- LP Teclado KeyPro | Versão 1.1 | 16/12/2026 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -82,9 +82,34 @@ html { scroll-behavior: smooth; }
     min-height: 100vh;
 }
 
-/* Proteção global de fonte para parágrafos contra sobrescrita da VTEX */
+/* Proteção global de fonte, tamanho e peso para parágrafos contra sobrescrita da VTEX */
 .page-wrapper p {
     font-family: "Urbanist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+}
+
+.page-wrapper p.keypro-sound-desc,
+.page-wrapper p.compat-desc,
+.page-wrapper p.comfort-text-top,
+.page-wrapper p.comfort-text-bottom,
+.page-wrapper p.battery-split-text,
+.page-wrapper p.chair-compare-desc {
+    font-size: 18px !important;
+    font-weight: 400 !important;
+    line-height: 1.6 !important;
+    color: #484848 !important;
+}
+
+.page-wrapper p.video-card-text {
+    font-size: 18px !important;
+    font-weight: 400 !important;
+    line-height: 1.6 !important;
+    color: #ffffff !important;
+}
+
+@media (max-width: 768px) {
+    .page-wrapper p.video-card-text {
+        font-size: 16px !important;
+    }
 }
 
 .hero-section {
