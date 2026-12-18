@@ -1,4 +1,4 @@
-<!-- LP Teclado KeyPro | Versão 1.1 | 16/12/2026 -->
+<!-- LP Teclado KeyPro | Versão 1.2 | 18/12/2026 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
@@ -394,6 +394,18 @@ p.reveal-text span {
 }
 
 /* Faixas de exibição de scroll para os 96 frames (Começa entrando na tela aos 5%, trava sticky aos 25% e encerra ao soltar o sticky aos 75%) */
+/* A partir do frame 52 (KeyProAnim_00052.jpg = :nth-child(53)), reduz escala suavemente para evitar corte nas laterais */
+.bike-frame:nth-child(n+53) {
+    object-fit: contain;
+    transform-origin: center center;
+}
+.bike-frame:nth-child(53) { transform: scale(0.96); }
+.bike-frame:nth-child(54) { transform: scale(0.94); }
+.bike-frame:nth-child(55) { transform: scale(0.92); }
+.bike-frame:nth-child(56) { transform: scale(0.90); }
+.bike-frame:nth-child(57) { transform: scale(0.88); }
+.bike-frame:nth-child(n+58) { transform: scale(0.86); }
+
 .bike-frame:nth-child(1) { animation-range: cover 5.0000% cover 5.7292%; }
 .bike-frame:nth-child(2) { animation-range: cover 5.7292% cover 6.4583%; }
 .bike-frame:nth-child(3) { animation-range: cover 6.4583% cover 7.1875%; }
@@ -746,11 +758,11 @@ p.reveal-text span {
 }
 
 .desktop-only-nav {
-    display: flex !important;
+    display: flex;
 }
 
 .mobile-only-nav {
-    display: none !important;
+    display: none;
 }
 
 .nav-arrow {
@@ -1054,7 +1066,18 @@ p.reveal-text span {
 .keypro-sound-left {
     grid-column: span 6;
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
+    align-items: center;
+    gap: 18px;
+}
+
+.keypro-scissor-mini {
+    display: block;
+    width: 68px;
+    height: auto;
+    flex-shrink: 0;
+    object-fit: contain;
+    pointer-events: none;
 }
 
 .keypro-sound-right {
@@ -1342,6 +1365,9 @@ p.reveal-text span {
     }
     .keypro-scissor-anim {
         width: 200px;
+    }
+    .keypro-scissor-mini {
+        width: 52px;
     }
     .keypro-iframe-wrap {
         height: 320px;
@@ -3684,19 +3710,50 @@ div.attribute-text {
     background: #F5F5F5;
     border: 1px solid #ECECEC;
     border-radius: 10px;
-    padding: 0 16px;
+    padding: 0 14px;
     font-size: 14.5px;
     font-weight: 600;
     color: #101010;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 6px;
     cursor: pointer;
     transition: background-color 0.2s ease, border-color 0.2s ease;
     box-sizing: border-box;
     list-style: none;
     user-select: none;
+    overflow: hidden;
     box-shadow: none !important;
+}
+
+.dropdown-text-clip {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    container-type: inline-size;
+}
+
+.selected-model-text {
+    white-space: nowrap;
+    flex-shrink: 0;
+    line-height: 1.2;
+    will-change: transform;
+    animation: dropdownTextPan 6s ease-in-out infinite;
+}
+
+@keyframes dropdownTextPan {
+    0%, 18% {
+        transform: translateX(0);
+    }
+    45%, 63% {
+        transform: translateX(min(0px, calc(100cqw - 100%)));
+    }
+    90%, 100% {
+        transform: translateX(0);
+    }
 }
 
 .dropdown-trigger-btn::-webkit-details-marker {
@@ -4281,6 +4338,14 @@ div.footer-copyright {
     .lamina-2, .lamina-4, .lamina-6 {
         padding: 80px 0;
     }
+
+    .desktop-only-nav {
+        display: none !important;
+    }
+
+    .mobile-only-nav {
+        display: flex !important;
+    }
     
     .carousel-card {
         width: 440px; /* Reduz largura */
@@ -4337,8 +4402,11 @@ div.footer-copyright {
     .video-card-content {
         flex-direction: column;
         align-items: flex-start;
+        justify-content: space-between;
         gap: 40px;
-        height: auto;
+        flex: 1;
+        width: 100%;
+        min-height: 100%;
     }
     
     .video-card-top, .video-card-bottom {
@@ -4688,7 +4756,7 @@ div.footer-copyright {
                                     <img src="https://raw.githubusercontent.com/criacaoibyte/teclado-keypro-lp/main/assets/Destaque2.jpg" alt="Display Velocidade" class="card-bg">
                                     <div class="card-overlay"></div>
                                     <div class="card-content">
-                                        <h3 class="card-title">Compatibilidade universal. Conecte por Bluetooth ou Wi-Fi via dongle e use com computador, notebook, tablet e smartphone, sem complicação e com troca rápida entre dispositivos.</h3>
+                                        <h3 class="card-title">Compatibilidade universal. Conecte por Bluetooth ou Wireless via dongle e use com computador, notebook, tablet e smartphone, sem complicação e com troca rápida entre dispositivos.</h3>
                                     </div>
                                 </div>
 
@@ -4787,6 +4855,7 @@ div.footer-copyright {
                             <div class="keypro-sound-header">
                                 <div class="keypro-sound-left">
                                     <h2 class="keypro-sound-title">precisão silenciosa<br>em cada toque.</h2>
+                                    <img class="keypro-scissor-mini" src="https://raw.githubusercontent.com/criacaoibyte/teclado-keypro-lp/main/assets/scissor.webp" alt="" aria-hidden="true">
                                 </div>
                                 <div class="keypro-sound-right">
                                     <p class="keypro-sound-desc">
@@ -4927,11 +4996,11 @@ div.footer-copyright {
                 <div class="section-container">
                     <div class="compat-header">
                         <div class="compat-header-left">
-                            <h2 class="compat-title">Bluetooth e Wi-Fi:<br>todos os seus dispositivos.</h2>
+                            <h2 class="compat-title">Bluetooth e Wireless:<br>todos os seus dispositivos.</h2>
                         </div>
                         <div class="compat-header-right">
                             <p class="compat-desc">
-                                Compatibilidade universal com Windows, Android, iOS e MacOS e conexão simultânea para alternar entre telas em segundos — via <span class="compat-inline-tech"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"></polyline></svg>Bluetooth</span> ou <span class="compat-inline-tech"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>Wi-Fi 2.4GHz</span> com dongle USB.
+                                Compatibilidade universal com Windows, Android, iOS e MacOS e conexão simultânea para alternar entre telas em segundos — via <span class="compat-inline-tech"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6.5 6.5 17.5 17.5 12 23 12 1 17.5 6.5 6.5 17.5"></polyline></svg>Bluetooth</span> ou <span class="compat-inline-tech"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.55a11 11 0 0 1 14.08 0"></path><path d="M1.42 9a16 16 0 0 1 21.16 0"></path><path d="M8.53 16.11a6 6 0 0 1 6.95 0"></path><line x1="12" y1="20" x2="12.01" y2="20"></line></svg>Wireless 2.4GHz</span> com dongle USB.
                             </p>
                         </div>
                     </div>
@@ -5394,10 +5463,12 @@ E o layout <strong>ABNT2</strong> garante o "ç" e os acentos onde sempre estive
                                     <div class="chair-selector-box">
                                         <details class="compare-dropdown" id="details-col2">
                                             <summary class="dropdown-trigger-btn">
-                                                <span class="selected-model-text val-none">+ Selecionar</span>
-                                                <span class="selected-model-text val-shift">Teclado Shift</span>
-                                                <span class="selected-model-text val-business">Teclado Multimídia Business</span>
-                                                <span class="selected-model-text val-neodesk">Teclado Multimídia NeoDesk</span>
+                                                <span class="dropdown-text-clip">
+                                                    <span class="selected-model-text val-none">+ Selecionar</span>
+                                                    <span class="selected-model-text val-shift">Teclado Shift</span>
+                                                    <span class="selected-model-text val-business">Teclado Multimídia Business</span>
+                                                    <span class="selected-model-text val-neodesk">Teclado Multimídia NeoDesk</span>
+                                                </span>
                                                 <svg class="dropdown-arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
                                             </summary>
                                             <div class="dropdown-menu-list">
@@ -5472,10 +5543,12 @@ E o layout <strong>ABNT2</strong> garante o "ç" e os acentos onde sempre estive
                                     <div class="chair-selector-box">
                                         <details class="compare-dropdown" id="details-col3">
                                             <summary class="dropdown-trigger-btn">
-                                                <span class="selected-model-text val-none">+ Selecionar</span>
-                                                <span class="selected-model-text val-shift">Teclado Shift</span>
-                                                <span class="selected-model-text val-business">Teclado Multimídia Business</span>
-                                                <span class="selected-model-text val-neodesk">Teclado Multimídia NeoDesk</span>
+                                                <span class="dropdown-text-clip">
+                                                    <span class="selected-model-text val-none">+ Selecionar</span>
+                                                    <span class="selected-model-text val-shift">Teclado Shift</span>
+                                                    <span class="selected-model-text val-business">Teclado Multimídia Business</span>
+                                                    <span class="selected-model-text val-neodesk">Teclado Multimídia NeoDesk</span>
+                                                </span>
                                                 <svg class="dropdown-arrow-icon" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
                                             </summary>
                                             <div class="dropdown-menu-list">
