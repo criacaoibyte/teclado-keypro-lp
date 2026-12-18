@@ -87,6 +87,15 @@ html { scroll-behavior: smooth; }
     font-family: "Urbanist", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
 }
 
+.page-wrapper .card-buy-btn,
+.page-wrapper .card-buy-btn:hover,
+.page-wrapper .card-buy-btn:focus,
+.page-wrapper .shift-buy-link,
+.page-wrapper .shift-buy-link:hover,
+.page-wrapper .shift-buy-link:focus {
+    text-decoration: none !important;
+}
+
 .page-wrapper p.keypro-sound-desc,
 .page-wrapper p.compat-desc,
 .page-wrapper p.comfort-text-top,
@@ -224,6 +233,7 @@ html { scroll-behavior: smooth; }
 @media (max-width: 768px) {
     .hero-section {
         min-height: 500px;
+        background-image: url('https://raw.githubusercontent.com/criacaoibyte/teclado-keypro-lp/main/assets/HeroMob.jpg');
         background-position: center bottom;
     }
     
@@ -394,17 +404,18 @@ p.reveal-text span {
 }
 
 /* Faixas de exibição de scroll para os 96 frames (Começa entrando na tela aos 5%, trava sticky aos 25% e encerra ao soltar o sticky aos 75%) */
-/* A partir do frame 52 (KeyProAnim_00052.jpg = :nth-child(53)), reduz escala suavemente para evitar corte nas laterais */
-.bike-frame:nth-child(n+53) {
-    object-fit: contain;
-    transform-origin: center center;
+/* A partir do frame 52 (KeyProAnim_00052.jpg = :nth-child(53)), ajusta para ~120% da largura com fade suave na base SOMENTE no mobile */
+@media (max-width: 768px) {
+    .bike-frame:nth-child(n+53) {
+        top: 50%;
+        height: auto;
+        object-fit: contain;
+        transform-origin: center center;
+        transform: translateY(-50%) scale(1.2);
+        -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%);
+        mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%);
+    }
 }
-.bike-frame:nth-child(53) { transform: scale(0.96); }
-.bike-frame:nth-child(54) { transform: scale(0.94); }
-.bike-frame:nth-child(55) { transform: scale(0.92); }
-.bike-frame:nth-child(56) { transform: scale(0.90); }
-.bike-frame:nth-child(57) { transform: scale(0.88); }
-.bike-frame:nth-child(n+58) { transform: scale(0.86); }
 
 .bike-frame:nth-child(1) { animation-range: cover 5.0000% cover 5.7292%; }
 .bike-frame:nth-child(2) { animation-range: cover 5.7292% cover 6.4583%; }
@@ -1066,14 +1077,12 @@ p.reveal-text span {
 .keypro-sound-left {
     grid-column: span 6;
     display: flex;
-    flex-direction: row;
-    align-items: center;
-    gap: 18px;
+    flex-direction: column;
 }
 
 .keypro-scissor-mini {
-    display: block;
-    width: 68px;
+    display: none;
+    width: 110px;
     height: auto;
     flex-shrink: 0;
     object-fit: contain;
@@ -1266,12 +1275,25 @@ p.reveal-text span {
     100% { opacity: 0; transform: scale(1.25); }
 }
 
+.keypro-info-line1 {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.keypro-info-title,
+.keypro-info-sep,
+.keypro-info-sub,
 .keypro-info-text {
     font-size: 13px;
     font-weight: 600;
     letter-spacing: -0.01em;
     color: #101010;
     user-select: none;
+}
+
+.keypro-info-title {
+    font-weight: 700;
 }
 
 .keypro-info-pill.is-fixed {
@@ -1326,19 +1348,38 @@ p.reveal-text span {
     transition: opacity 0.24s ease 0.08s;
 }
 
-@media (max-width: 520px) {
-    .keypro-info-pill.is-expanded {
-        width: calc(100vw - 24px);
+@media (max-width: 768px) {
+    .keypro-info-pill-slot {
         height: auto;
-        min-height: 48px;
-        padding: 10px 16px;
+        min-height: 56px;
+    }
+    .keypro-info-pill.is-expanded {
+        width: calc(100vw - 32px);
+        max-width: 340px;
+        height: auto;
+        min-height: 56px;
+        padding: 10px 18px;
+        border-radius: 28px;
     }
     .keypro-info-pill-inner {
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 3px;
         white-space: normal;
-        line-height: 1.3;
+        line-height: 1.25;
     }
+    .keypro-info-sep {
+        display: none;
+    }
+    .keypro-info-title {
+        font-size: 13px;
+    }
+    .keypro-info-sub,
     .keypro-info-text {
         font-size: 12px;
+        font-weight: 500;
     }
 }
 
@@ -1358,16 +1399,23 @@ p.reveal-text span {
         grid-column: span 1;
         padding-left: 0;
     }
+    .keypro-sound-left {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+    }
     .keypro-sound-right {
         flex-direction: column;
         align-items: flex-start;
         gap: 20px;
     }
     .keypro-scissor-anim {
-        width: 200px;
+        display: none;
     }
     .keypro-scissor-mini {
-        width: 52px;
+        display: block;
+        width: 110px;
     }
     .keypro-iframe-wrap {
         height: 320px;
@@ -3282,10 +3330,11 @@ div.attribute-text {
         margin-bottom: 32px;
     }
     .in-box-carousel-wrapper {
-        width: 100vw;
+        width: calc(100% + 48px);
         margin-left: -24px;
         overflow: hidden;
         position: relative;
+        --inbox-card-w: 80vw;
     }
     .in-box-grid {
         display: flex !important;
@@ -3299,9 +3348,9 @@ div.attribute-text {
         width: max-content !important;
     }
     .in-box-card {
-        flex: 0 0 80vw !important;
-        width: 80vw !important;
-        max-width: 320px !important;
+        flex: 0 0 var(--inbox-card-w) !important;
+        width: var(--inbox-card-w) !important;
+        max-width: none !important;
         min-height: 370px !important;
         border-radius: 20px !important;
         padding: 28px 0 20px 0 !important;
@@ -3328,9 +3377,9 @@ div.attribute-text {
         object-fit: contain !important;
     }
     #inbox-slide1:checked ~ .in-box-carousel-wrapper .in-box-grid { transform: translateX(0) !important; }
-    #inbox-slide2:checked ~ .in-box-carousel-wrapper .in-box-grid { transform: translateX(calc(-1 * (80vw + 16px))) !important; }
-    #inbox-slide3:checked ~ .in-box-carousel-wrapper .in-box-grid { transform: translateX(calc(-2 * (80vw + 16px))) !important; }
-    #inbox-slide4:checked ~ .in-box-carousel-wrapper .in-box-grid { transform: translateX(calc(-3 * (80vw + 16px))) !important; }
+    #inbox-slide2:checked ~ .in-box-carousel-wrapper .in-box-grid { transform: translateX(calc(-1 * (var(--inbox-card-w) + 16px))) !important; }
+    #inbox-slide3:checked ~ .in-box-carousel-wrapper .in-box-grid { transform: translateX(calc(-2 * (var(--inbox-card-w) + 16px))) !important; }
+    #inbox-slide4:checked ~ .in-box-carousel-wrapper .in-box-grid { transform: translateX(calc(-3 * (var(--inbox-card-w) + 16px))) !important; }
 
     #inbox-slide1:checked ~ .in-box-mobile-nav .active-1 { display: inline-flex !important; }
     #inbox-slide2:checked ~ .in-box-mobile-nav .active-2 { display: inline-flex !important; }
@@ -3339,7 +3388,7 @@ div.attribute-text {
 
     .in-box-mobile-nav {
         display: flex !important;
-        justify-content: center;
+        justify-content: flex-end;
         align-items: center;
         gap: 12px;
         margin-top: 24px;
@@ -4889,17 +4938,21 @@ div.footer-copyright {
                                         </svg>
                                     </div>
                                     <div class="keypro-info-pill-inner">
-                                        <span class="keypro-info-icon" aria-hidden="true">
-                                            <svg class="sound-lottie-svg" viewBox="-215 -215 430 430" fill="none" stroke="currentColor" stroke-width="32" stroke-linecap="round" stroke-linejoin="round">
-                                                <g class="sound-svg-speaker">
-                                                    <path d="M -94 -75.8 L 27.3 -178.9 L 27.3 178.8 L -94 75.8"></path>
-                                                    <path d="M -94 75.8 H -148.6 C -165.3 75.8 -178.9 62.2 -178.9 45.4 V -45.5 C -178.9 -62.3 -165.3 -75.8 -148.6 -75.8 H -94 Z"></path>
-                                                </g>
-                                                <path class="sound-svg-wave-1" d="M 87.9 -30.4 C 104.6 -30.4 118.2 -16.8 118.2 0 C 118.2 16.7 104.6 30.3 87.9 30.3"></path>
-                                                <path class="sound-svg-wave-2" d="M 87.9 -91 C 138 -91 178.8 -50.2 178.8 0 C 178.8 50.1 138 90.9 87.9 90.9"></path>
-                                            </svg>
+                                        <span class="keypro-info-line1">
+                                            <span class="keypro-info-icon" aria-hidden="true">
+                                                <svg class="sound-lottie-svg" viewBox="-215 -215 430 430" fill="none" stroke="currentColor" stroke-width="32" stroke-linecap="round" stroke-linejoin="round">
+                                                    <g class="sound-svg-speaker">
+                                                        <path d="M -94 -75.8 L 27.3 -178.9 L 27.3 178.8 L -94 75.8"></path>
+                                                        <path d="M -94 75.8 H -148.6 C -165.3 75.8 -178.9 62.2 -178.9 45.4 V -45.5 C -178.9 -62.3 -165.3 -75.8 -148.6 -75.8 H -94 Z"></path>
+                                                    </g>
+                                                    <path class="sound-svg-wave-1" d="M 87.9 -30.4 C 104.6 -30.4 118.2 -16.8 118.2 0 C 118.2 16.7 104.6 30.3 87.9 30.3"></path>
+                                                    <path class="sound-svg-wave-2" d="M 87.9 -91 C 138 -91 178.8 -50.2 178.8 0 C 178.8 50.1 138 90.9 87.9 90.9"></path>
+                                                </svg>
+                                            </span>
+                                            <strong class="keypro-info-title">Som real do teclado</strong>
                                         </span>
-                                        <span class="keypro-info-text"><strong>Som real do teclado</strong> · clique em uma tecla e aumente o volume</span>
+                                        <span class="keypro-info-sep" aria-hidden="true">·</span>
+                                        <span class="keypro-info-sub">clique em uma tecla e aumente o volume</span>
                                     </div>
                                 </div>
                             </div>
@@ -5148,7 +5201,7 @@ E o layout <strong>ABNT2</strong> garante o "ç" e os acentos onde sempre estive
                     </div>
 
                     <!-- Setas de navegação mobile (Em loop de 3 cards) -->
-                    <div class="carousel-nav mobile-only-nav">
+                    <div class="carousel-nav mobile-only-nav" style="display: none !important;">
                         <!-- Links ativos para Card 1 -->
                         <label for="l4-slide3" class="nav-arrow prev active-1" aria-label="Anterior">
                             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="18" height="18"><polyline points="15 18 9 12 15 6"></polyline></svg>
@@ -5300,7 +5353,7 @@ E o layout <strong>ABNT2</strong> garante o "ç" e os acentos onde sempre estive
                                 </div>
 
                                 <!-- Botão Morphing Interativo de Download -->
-                                <a href="https://raw.githubusercontent.com/thyagoalves/kit-compact-lp/main/assets/ManualCompact2Box.png" download="Guia_Rapido_KeyPro.png" target="_blank" rel="noopener noreferrer" class="btn-manual-download" aria-label="Baixar Guia Rápido" title="Baixar Guia Rápido">
+                                <a href="https://criacaoibyte.github.io/teclado-keypro-lp/assets/ManualKeyPro.pdf" download="Manual_KeyPro.pdf" target="_blank" rel="noopener noreferrer" class="btn-manual-download" aria-label="Baixar Guia Rápido" title="Baixar Guia Rápido">
                                     <div class="manual-download-icon">
                                         <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#101010" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                                             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
